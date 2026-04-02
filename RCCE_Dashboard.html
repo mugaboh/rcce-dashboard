@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RCCE Monitoring Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;font-size:14px;background:#F4F6F9;color:#1a1a2e}
+.topbar{background:#1F4E79;color:#fff;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center}
+.topbar-title{font-size:17px;font-weight:600}
+.topbar-sub{font-size:12px;opacity:.75;margin-top:3px}
+.topbar-ts{font-size:12px;opacity:.65;text-align:right}
+.wrap{max-width:1400px;margin:0 auto;padding:1.25rem 1.5rem}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:1.25rem}
+.kpi{background:#fff;border-radius:10px;padding:1rem 1.125rem;border:0.5px solid #e0e4ea}
+.kpi-label{font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.kpi-val{font-size:28px;font-weight:600;line-height:1}
+.kpi-sub{font-size:11px;color:#999;margin-top:5px}
+.prog{height:5px;background:#e8ecf0;border-radius:3px;margin-top:8px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px}
+.g2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.g2r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.card{background:#fff;border-radius:10px;border:0.5px solid #e0e4ea;padding:1.125rem 1.25rem}
+.card-full{margin-bottom:12px}
+.ct{font-size:13px;font-weight:600;margin-bottom:1rem;color:#1a1a2e}
+.ct span{font-size:11px;font-weight:400;color:#999;margin-left:6px}
+.tabs{display:flex;gap:4px;margin-bottom:1rem}
+.tab{font-size:12px;padding:4px 12px;border-radius:6px;border:0.5px solid #dce0e8;cursor:pointer;background:transparent;color:#666}
+.tab.on{background:#EAF3FB;color:#185FA5;border-color:transparent;font-weight:500}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{font-weight:600;color:#888;text-align:left;padding:5px 8px;border-bottom:1px solid #f0f2f5;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.tbl td{padding:6px 8px;border-bottom:0.5px solid #f5f5f5;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#fafbfc}
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600}
+.bc{background:#EAF3DE;color:#27500A}.bi{background:#FAEEDA;color:#633806}.bp{background:#F0F2F5;color:#666}
+.hrow{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12px}
+.hlbl{width:175px;flex-shrink:0;color:#555;text-align:right;line-height:1.3;font-size:11px}
+.htrack{flex:1;height:9px;background:#eef0f4;border-radius:5px;overflow:hidden}
+.hfill{height:100%;border-radius:5px}
+.hval{width:36px;flex-shrink:0;color:#888;text-align:right;font-size:11px}
+.dgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:.5rem}
+.dcell{text-align:center;padding:10px 4px;border-radius:8px;font-size:11px;border:0.5px solid transparent}
+.dy{background:#EAF3DE;color:#27500A;border-color:#C0DD97}
+.dn{background:#FCEBEB;color:#791F1F;border-color:#F7C1C1}
+.dm{background:#FAEEDA;color:#633806;border-color:#FAC775}
+.dn-big{font-size:22px;font-weight:700;display:block;margin-bottom:3px}
+.dlbl{font-weight:600;display:block;margin-bottom:2px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;font-size:11px;color:#666}
+.legsq{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:middle}
+.sdiv{font-size:11px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.07em;margin:1.25rem 0 .75rem;padding-bottom:4px;border-bottom:1px solid #edf0f4}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}.dgrid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div><div class="topbar-title">RCCE Partner Mapping &mdash; Field Monitoring Dashboard</div>
+  <div class="topbar-sub">Rwanda Biomedical Centre (RBC) &middot; Health Promotion &amp; NCD Division</div></div>
+  <div class="topbar-ts">Last updated<br>02 Apr 2026  15:48</div>
+</div>
+<div class="wrap">
+<div class="sdiv">Overall progress</div>
+<div class="kpis">
+  <div class="kpi"><div class="kpi-label">Organizations targeted</div>
+    <div class="kpi-val">51</div>
+    <div class="prog"><div class="prog-fill" id="cov-bar" style="background:#2E75B6"></div></div>
+    <div class="kpi-sub" id="cov-sub"></div></div>
+  <div class="kpi"><div class="kpi-label">Interviews complete</div>
+    <div class="kpi-val" style="color:#1D9E75">17</div>
+    <div class="prog"><div class="prog-fill" id="comp-bar" style="background:#1D9E75"></div></div>
+    <div class="kpi-sub" id="comp-sub"></div></div>
+  <div class="kpi"><div class="kpi-label">Pending / not yet visited</div>
+    <div class="kpi-val" style="color:#BA7517">31</div>
+    <div class="kpi-sub">of 51 targeted</div></div>
+  <div class="kpi"><div class="kpi-label">Avg. coordination rating</div>
+    <div class="kpi-val">3.8 <span style="font-size:16px;color:#aaa">/ 5</span></div>
+    <div class="kpi-sub">Across 20 respondents</div></div>
+</div>
+<div class="sdiv">Field progress</div>
+<div class="g2">
+  <div class="card">
+    <div class="ct">Interview tracker <span id="tbl-count"></span></div>
+    <div class="tabs">
+      <button class="tab on" onclick="filterTbl('all',this)">All</button>
+      <button class="tab" onclick="filterTbl('Complete',this)">Complete</button>
+      <button class="tab" onclick="filterTbl('Incomplete',this)">Incomplete</button>
+    </div>
+    <div style="overflow-x:auto;max-height:340px;overflow-y:auto">
+    <table class="tbl"><thead><tr>
+      <th>#</th><th>Organization</th><th>Type</th><th>Interviewed by</th><th>Date</th><th>Mode</th><th>Status</th>
+    </tr></thead><tbody id="tbl-body"></tbody></table></div>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:1.25rem">
+    <div><div class="ct">Coordination effectiveness</div>
+      <div class="leg" id="coord-leg"></div>
+      <div style="position:relative;height:160px"><canvas id="coord-chart"></canvas></div></div>
+    <div style="border-top:0.5px solid #eef0f4;padding-top:1rem">
+      <div class="ct">Community feedback mechanism</div>
+      <div style="position:relative;height:90px"><canvas id="fb-chart"></canvas></div></div>
+  </div>
+</div>
+<div class="sdiv">Institutional capacity</div>
+<div class="g2">
+  <div class="card">
+    <div class="ct">Capacity ratings <span>avg. 1&ndash;5 &middot; green &ge;3.5 &middot; amber &ge;2.8 &middot; red &lt;2.8</span></div>
+    <div id="cap-bars"></div></div>
+  <div class="card" style="display:flex;flex-direction:column;gap:1.25rem">
+    <div><div class="ct">Digital systems support for RCCE</div>
+      <div class="leg" id="dig-leg"></div>
+      <div style="position:relative;height:140px"><canvas id="dig-chart"></canvas></div></div>
+    <div style="border-top:0.5px solid #eef0f4;padding-top:1rem">
+      <div class="ct">iCLM &mdash; RCCE function support</div>
+      <div id="iclm-bars"></div></div>
+  </div>
+</div>
+<div class="sdiv">Digital systems &amp; iCLM coverage</div>
+<div class="card card-full">
+  <div class="ct">Community feedback mechanism by disease <span>number of organizations with an existing mechanism</span></div>
+  <div class="dgrid" id="disease-grid"></div>
+</div>
+<div class="sdiv">Challenges &amp; support needs</div>
+<div class="g2r">
+  <div class="card"><div class="ct">Top RCCE implementation challenges</div><div id="chal-bars"></div></div>
+  <div class="card"><div class="ct">Support needed to strengthen capacity</div><div id="sup-bars"></div></div>
+</div>
+</div>
+<script>
+const DATA = {"total_targeted": 51, "n_interviewed": 20, "n_complete": 17, "n_pending": 31, "avg_coord": 3.8, "tracker": [{"org": "RICH", "type": "National NGO", "by": "Mutesi Daniella&Callixte Niyingenera", "date": "2026-04-01", "mode": "In person", "status": "Complete"}, {"org": "ABASIRWA", "type": "National NGO", "by": "Louis NGABONZIMA", "date": "2026-04-01", "mode": "Online", "status": "Complete"}, {"org": "Strive Foundation Rwanda", "type": "National NGO", "by": "ISHIMWE Ange Benie & MPINGANZIMA Rebecca", "date": "2026-04-01", "mode": "Online", "status": "Complete"}, {"org": "UPHLS", "type": "National NGO", "by": "Belyse Mignone/Jules Gakombe", "date": "2026-04-01", "mode": "In person", "status": "Complete"}, {"org": "DUHAMIC-ADRI", "type": "National NGO", "by": "Saramba and Jeanne d'Arc", "date": "2026-04-01", "mode": "In person", "status": "Complete"}, {"org": "SFH Rwanda", "type": "National NGO", "by": "Ayingoma Jean Pierre and Mucyo Rwema David", "date": "2026-04-01", "mode": "In person", "status": "Complete"}, {"org": "nan", "type": "nan", "by": "—", "date": "—", "mode": "—", "status": "Incomplete"}, {"org": "IMRO", "type": "National NGO", "by": "Eric Niyongira&Mutesi Daniella", "date": "2026-04-01", "mode": "In person", "status": "Complete"}, {"org": "Imbuto", "type": "National NGO", "by": "Benie and Louis", "date": "2026-04-01", "mode": "In person", "status": "Complete"}, {"org": "SCI", "type": "International Organization", "by": "Belyse Mignone/ Daniella MUTESI", "date": "2026-04-01", "mode": "In person", "status": "Complete"}, {"org": "Eni Foundation", "type": "International Organization", "by": "AYINGOMA RUBIMBURA Jean Pierre", "date": "2026-04-02", "mode": "In person", "status": "Complete"}, {"org": "RBC_MOPDD", "type": "Government Institution", "by": "TUNGA Christian", "date": "2026-04-02", "mode": "In person", "status": "Complete"}, {"org": "RBC_RHCC", "type": "Government Institution", "by": "Eric Niyongira/ Mignone Belyse", "date": "2026-04-02", "mode": "In person", "status": "Incomplete"}, {"org": "MINALOC", "type": "Government Institution", "by": "Ange Benie and Saramba", "date": "2026-04-02", "mode": "In person", "status": "Complete"}, {"org": "URUNANA DC", "type": "National NGO", "by": "Mucyo Rwema David ", "date": "2026-04-02", "mode": "In person", "status": "Complete"}, {"org": "CHAI RWANDA", "type": "National NGO", "by": "TUNGA Christian ", "date": "2026-04-02", "mode": "In person", "status": "Complete"}, {"org": "UR", "type": "Academic / Research Institution", "by": "Mutesi Daniella", "date": "2026-04-02", "mode": "In person", "status": "Complete"}, {"org": "AHF", "type": "International Organization", "by": "Belyse Mignone & Jules GAKOMBE", "date": "2026-04-02", "mode": "In person", "status": "Incomplete"}, {"org": "Water For People", "type": "International Organization", "by": "MUSBYMARITA Jeanne & MPINGANZIMA Rebecca", "date": "2026-04-02", "mode": "In person", "status": "Complete"}, {"org": "WaterAid", "type": "International Organization", "by": "TUNGA Christian & Ange Bennie", "date": "2026-04-02", "mode": "In person", "status": "Complete"}], "coord_counts": {"3 = Moderate": 6, "4 = Strong": 6, "5 = Very Strong": 4, "2 = Weak": 1}, "feedback_yes": 13, "feedback_no": 6, "digital_counts": {"Moderately": 7, "Well": 6, "Not at all": 5, "Very well": 1}, "cap_avgs": {"Governance & leadership": 3.4, "Technical expertise": 4.0, "Community engagement": 4.5, "Trained staff availability": 3.6, "Monitoring & evaluation": 3.0, "Digital communication": 3.7, "Financial resources": 2.6, "Emergency outbreak comms": 3.6, "Operational / logistics": 3.0}, "iclm_fns": {"Direct feedback": {"yes": 5, "total": 17}, "Two-way comms": {"yes": 5, "total": 17}, "Response loops": {"yes": 5, "total": 17}, "Public dashboards": {"yes": 3, "total": 17}, "Bulk SMS": {"yes": 3, "total": 17}}, "disease_gap": {"HIV/AIDS": {"yes": 9, "no": 2}, "Tuberculosis (TB)": {"yes": 9, "no": 3}, "Malaria": {"yes": 9, "no": 4}, "Cholera": {"yes": 5, "no": 4}, "Measles": {"yes": 6, "no": 6}, "Viral Hemorrhagic Fevers (Marburg / Ebola)": {"yes": 9, "no": 3}, "Mpox": {"yes": 9, "no": 3}}, "challenge_counts": {"Limited funding": 12, "Limited trained staff": 10, "Weak coordination mechanisms": 6, "Lack of communication materials": 3, "Weak digital communication capacity": 6, "Other": 9, "Limited community engagement tools": 8}, "support_counts": {"Training on RCCE": 13, "Communication materials and tools": 11, "Funding for community engagement activities": 14, "Digital communication tools": 11, "Coordination support": 10, "Monitoring and evaluation tools": 12, "Other": 5}, "timestamp": "02 Apr 2026  15:48"};
+const covPct  = Math.round((DATA.n_interviewed / DATA.total_targeted) * 100);
+const compPct = Math.round((DATA.n_complete / DATA.n_interviewed) * 100);
+document.getElementById('cov-bar').style.width  = covPct + '%';
+document.getElementById('comp-bar').style.width = compPct + '%';
+document.getElementById('cov-sub').textContent  = DATA.n_interviewed + ' interviewed · ' + covPct + '% coverage';
+document.getElementById('comp-sub').textContent = compPct + '% completion rate';
+function filterTbl(f, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  btn.classList.add('on'); renderTbl(f);
+}
+function badge(s) {
+  const cls = s==='Complete' ? 'bc' : s==='Incomplete' ? 'bi' : 'bp';
+  return '<span class="badge ' + cls + '">' + (s||'Pending') + '</span>';
+}
+function renderTbl(f) {
+  const rows = DATA.tracker.filter(r => f==='all' || r.status===f);
+  document.getElementById('tbl-count').textContent = rows.length + ' records';
+  document.getElementById('tbl-body').innerHTML = rows.map((r,i) =>
+    '<tr><td style="color:#bbb">'+(i+1)+'</td><td style="font-weight:600">'+r.org+'</td><td style="color:#888">'+r.type+'</td><td>'+r.by+'</td><td style="color:#888">'+r.date+'</td><td style="color:#888">'+r.mode+'</td><td>'+badge(r.status)+'</td></tr>'
+  ).join('');
+}
+renderTbl('all');
+const CC = {'1 = Very Weak':'#E24B4A','2 = Weak':'#FAC775','3 = Moderate':'#5DCAA5','4 = Strong':'#1D9E75','5 = Very Strong':'#0F6E56'};
+const cL = Object.keys(DATA.coord_counts), cD = cL.map(k=>DATA.coord_counts[k]), cC = cL.map(k=>CC[k]||'#888');
+document.getElementById('coord-leg').innerHTML = cL.map((l,i)=>'<span><span class="legsq" style="background:'+cC[i]+'"></span>'+l+' ('+cD[i]+')</span>').join('');
+new Chart(document.getElementById('coord-chart'),{type:'doughnut',data:{labels:cL,datasets:[{data:cD,backgroundColor:cC,borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('fb-chart'),{type:'bar',data:{labels:['Yes — mechanism exists','No — no mechanism'],datasets:[{data:[DATA.feedback_yes,DATA.feedback_no],backgroundColor:['#1D9E75','#E24B4A'],borderRadius:5,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:11},color:'#aaa'}},y:{grid:{display:false},ticks:{font:{size:11},color:'#666'}}}}});
+const capEl = document.getElementById('cap-bars');
+Object.entries(DATA.cap_avgs).forEach(([l,v])=>{
+  const pct=Math.round((v/5)*100), col=v>=3.5?'#1D9E75':v>=2.8?'#EF9F27':'#E24B4A';
+  capEl.innerHTML+='<div class="hrow"><div class="hlbl">'+l+'</div><div class="htrack"><div class="hfill" style="width:'+pct+'%;background:'+col+'"></div></div><div class="hval">'+v.toFixed(1)+'</div></div>';
+});
+const DC={'Not at all':'#E24B4A','Poorly':'#F0997B','Moderately':'#FAC775','Well':'#5DCAA5','Very well':'#1D9E75'};
+const dL=Object.keys(DATA.digital_counts),dD=dL.map(k=>DATA.digital_counts[k]),dC=dL.map(k=>DC[k]||'#888');
+document.getElementById('dig-leg').innerHTML=dL.map((l,i)=>'<span><span class="legsq" style="background:'+dC[i]+'"></span>'+l+' ('+dD[i]+')</span>').join('');
+new Chart(document.getElementById('dig-chart'),{type:'doughnut',data:{labels:dL,datasets:[{data:dD,backgroundColor:dC,borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{display:false}}}});
+const iclmEl=document.getElementById('iclm-bars');
+Object.entries(DATA.iclm_fns).forEach(([fn,d])=>{
+  const pct=d.total>0?Math.round((d.yes/d.total)*100):0;
+  iclmEl.innerHTML+='<div class="hrow"><div class="hlbl">'+fn+'</div><div class="htrack"><div class="hfill" style="width:'+pct+'%;background:#1D9E75"></div></div><div class="hval">'+d.yes+'/'+d.total+'</div></div>';
+});
+const DL={'HIV/AIDS':'HIV/AIDS','Tuberculosis (TB)':'TB','Malaria':'Malaria','Cholera':'Cholera','Measles':'Measles','Viral Hemorrhagic Fevers (Marburg / Ebola)':'VHF','Mpox':'Mpox'};
+const dg=document.getElementById('disease-grid');
+Object.entries(DATA.disease_gap).forEach(([d,v])=>{
+  const cls=v.yes>v.no?'dy':v.yes<v.no?'dn':'dm';
+  dg.innerHTML+='<div class="dcell '+cls+'"><span class="dn-big">'+v.yes+'</span><span class="dlbl">'+(DL[d]||d)+'</span><span style="font-size:9px;opacity:.8">'+v.no+' no mechanism</span></div>';
+});
+const chalEl=document.getElementById('chal-bars');
+const maxC=Math.max(...Object.values(DATA.challenge_counts),1);
+Object.entries(DATA.challenge_counts).sort((a,b)=>b[1]-a[1]).forEach(([l,v])=>{
+  chalEl.innerHTML+='<div class="hrow"><div class="hlbl">'+l+'</div><div class="htrack"><div class="hfill" style="width:'+Math.round((v/maxC)*100)+'%;background:#378ADD"></div></div><div class="hval">'+v+'</div></div>';
+});
+const supEl=document.getElementById('sup-bars');
+const maxS=Math.max(...Object.values(DATA.support_counts),1);
+Object.entries(DATA.support_counts).sort((a,b)=>b[1]-a[1]).forEach(([l,v])=>{
+  supEl.innerHTML+='<div class="hrow"><div class="hlbl">'+l+'</div><div class="htrack"><div class="hfill" style="width:'+Math.round((v/maxS)*100)+'%;background:#7F77DD"></div></div><div class="hval">'+v+'</div></div>';
+});
+</script>
+</body></html>
